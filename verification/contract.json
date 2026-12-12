@@ -1,0 +1,8 @@
+{
+  "scope": "解析大小写 UUID 规范文本并输出小写，支持从 16 字节生成 v4 位布局。调用方提供随机源。",
+  "domain": "对每个文本位置替换为十六进制、连字符或非法字符。",
+  "mutant": [
+    "    for i in 36 { if i == 8 || i == 13 || i == 18 || i == 23 { if s[i] != '-' { return \"separator\"; } }",
+    "    for i in 36 { if i == 8 || i == 13 || i == 18 || i == 24 { if s[i] != '-' { return \"separator\"; } }"
+  ]
+}
