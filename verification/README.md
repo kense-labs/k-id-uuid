@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `ac46a185689124f37b8d94f1ca099944315ba5c6`，工具 `k v0.2.2-1-gad64ed9-dirty (runtime 2f7840622c2e)`
-- [端到端程序](../tests/e2e.k) 通过。验证范围为解析大小写 UUID 规范文本并输出小写，支持从 16 字节生成 v4 位布局。调用方提供随机源。
-- [独立判据及枚举](model.k) 生成 108 个观察值，期望为真的有 36 个，为假的有 72 个。
-- 输入边界为对每个文本位置替换为十六进制、连字符或非法字符。
-- 契约文件 SHA-256 为 `96bda1fcdd8a8360c6a0d3fc724cf6856112b0e49e8abe0cd9fa17617faa72c8`。
+- 实现提交 `a1da35254b3d783e551fd856b7b9414e29ed8804`，工具 `k v0.4.1-65-gaa152f5 (runtime ad0b647c1a57)`
+- [端到端程序](../tests/e2e.k) 通过。验证范围为解析规范 UUID 文本并输出小写，支持固定 16 字节与操作系统随机源生成 v4。输入不足或熵源失败保留输出。
+- [独立判据及枚举](model.k) 生成 430 个观察值，期望为真的有 293 个，为假的有 137 个。
+- 输入边界为108 个文本位置与字符组合，追加 256 种字节序列逐位核对 v4 版本、变体、负载和输入不变，另有 0 至 32 字节与两种来源状态的 66 项。端到端调用系统随机源，不证明随机性、唯一性或操作系统实现。
+- 契约文件 SHA-256 为 `a03c9af3aae3d73ecfd69fb9a27f11c7cb947dd2eab332689a3c345d5c23ec9c`。
 
 ## 结果
 
 ```text
-states: 215 generated, 108 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=107 Evaluate=107
+states: 859 generated, 430 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=429 Evaluate=429
 VERDICT: PASS
-states: 217 generated, 109 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=108 Evaluate=108
+states: 861 generated, 431 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=430 Evaluate=430
 VERDICT: PASS
 ```
 
@@ -21,7 +21,7 @@ TLC 穷举前 N−1 和全部 N 个观察值。每个编号由 K 测试程序的
 
 ## 反例
 
-在临时副本把 `    for i in 36 { if i == 8 || i == 13 || i == 18 || i == 23 { if s[i] != '-' { return "separator"; } }` 改为 `    for i in 36 { if i == 8 || i == 13 || i == 18 || i == 24 { if s[i] != '-' { return "separator"; } }` 后，第 0 号观察值出现反例。预期 1，实际 0，后置条件 1。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
+在临时副本把 `if !ready || source.len != 16` 改为 `if source.len != 16` 后，第 380 号观察值出现反例。预期 0，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
 
 ## 复核
 
